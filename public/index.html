@@ -2,118 +2,76 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1018"><title>SHAXMAT AI — Chess Arena</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#101b27"><title>O‘zbekiston xaritasi</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1018;--panel:#121a25;--panel2:#172231;--line:#273648;--text:#eef3f8;--muted:#8d9bad;--gold:#d8b36a;--gold2:#f0d49a;--green:#71c79a;--red:#f08d83;--sq1:#e7e0d0;--sq2:#789080}
-*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font-family:Manrope,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -15%,#263b4b 0,transparent 48%),linear-gradient(160deg,#0d141e,#090e15 72%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button{font:inherit}main{width:min(1120px,100%);margin:auto;padding:25px 22px 32px}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border:1px solid #536477;border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-size:25px;background:linear-gradient(145deg,#243345,#121b27);box-shadow:0 8px 24px #0005}.brand h1{font-size:17px;letter-spacing:2.4px;margin:0;font-weight:800}.brand p{margin:4px 0 0;color:var(--muted);font-size:10px;letter-spacing:2px}.live{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:11px;letter-spacing:.6px}.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #71c79a88}
-.hero{text-align:center;margin:0 0 22px}.hero .kicker{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:3.5px}.hero h2{font-size:clamp(23px,4vw,34px);margin:8px 0 5px;letter-spacing:-1px}.hero p{margin:0;color:var(--muted);font-size:13px}
-.arena{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:start}.board-panel{padding:14px;background:linear-gradient(145deg,#172332,#101923);border:1px solid #2b3b4c;border-radius:22px;box-shadow:0 24px 70px #0006}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}.player{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;background:#0e1721;border:1px solid #263647;border-radius:13px}.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:21px;background:#e8e1d2;color:#25313b}.avatar.dark{background:#45566a;color:#f2f4f6}.player-info{min-width:0}.player-info strong{display:block;font-size:12px}.player-info small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.turn{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#425365;flex:none}.player.active{border-color:#b99b61;background:#1b2632}.player.active .turn{background:var(--gold);box-shadow:0 0 12px #d8b36a99}
-.board-shell{padding:8px;background:#0a1119;border-radius:13px;border:1px solid #314252}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);overflow:hidden;border-radius:7px;touch-action:manipulation}.sq{position:relative;display:grid;place-items:center;min-width:0;min-height:0}.sq.light{background:var(--sq1)}.sq.dark{background:var(--sq2)}.sq.last{background-image:linear-gradient(#e7bd5c55,#e7bd5c55)}.piece{font-family:"Arial Unicode MS",serif;font-size:clamp(28px,6.3vw,64px);line-height:1;user-select:none;filter:drop-shadow(0 2px 1px #0004)}.piece.white{color:#fffdf4;text-shadow:0 1px 2px #24303a,1px 1px 1px #24303a,-1px -1px 1px #24303a}.piece.black{color:#202a33;text-shadow:0 1px 1px #fff8}.coord{position:absolute;font:700 9px "DM Mono",monospace;opacity:.75;left:4px;top:3px;color:#26313b}.sq.dark .coord{color:#f0f1e7}.coord.file{left:auto;right:4px;top:auto;bottom:3px}
-.board-caption{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;padding:10px 2px 0}.side{display:grid;gap:13px}.card{background:linear-gradient(145deg,#172230,#111923);border:1px solid var(--line);border-radius:17px;padding:16px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.card-head h3{margin:0;font-size:10px;letter-spacing:2px;color:var(--gold2);font-weight:800}.pill{font-size:9px;letter-spacing:.8px;color:var(--muted);border:1px solid #35475a;border-radius:30px;padding:5px 8px}.status-title{font-size:19px;font-weight:800;letter-spacing:-.5px;margin:0 0 5px}.status-detail{font-size:12px;line-height:1.55;color:var(--muted);min-height:18px;overflow-wrap:anywhere}.meter{height:3px;background:#293747;border-radius:9px;overflow:hidden;margin-top:15px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9e7b43,#efd49a);transition:width .35s}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:1px solid #3a4b5d;background:#202d3b;color:#e9eff6;padding:11px 10px;border-radius:11px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}.btn:active{transform:scale(.98)}.btn.primary{background:linear-gradient(135deg,#e6c987,#c39b54);color:#17202a;border-color:#e0bf7c}.btn.subtle{background:#111b26}.btn:disabled{opacity:.4;cursor:not-allowed}.settings{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px}.settings label{color:var(--muted);font-size:11px}.settings select{background:#0d1721;color:var(--text);border:1px solid #35475a;border-radius:9px;padding:8px 10px;font:inherit;font-size:11px;max-width:140px}.moves{max-height:210px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;font:11px "DM Mono",monospace}.move-row{display:flex;gap:8px;padding:6px 7px;border-radius:7px;background:#0e1721;color:#c9d3de}.move-row b{color:#77899d;font-weight:400;min-width:19px}.empty{color:var(--muted);font-size:11px;grid-column:1/-1}.notice{color:var(--muted);font-size:10px;line-height:1.55;margin-top:11px}.error{color:var(--red)}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#647588;font-size:10px;letter-spacing:.5px}
-@media(max-width:760px){main{padding:17px 13px 25px}.header{margin-bottom:20px}.hero{margin-bottom:17px}.arena{grid-template-columns:1fr;gap:13px}.board-panel{padding:10px;border-radius:17px}.side{grid-template-columns:1fr 1fr;gap:10px}.side .card:first-child,.side .card:last-child{grid-column:1/-1}.piece{font-size:clamp(30px,10vw,55px)}.card{padding:14px}.moves{max-height:155px}}
-@media(max-width:370px){.side{grid-template-columns:1fr}.side .card:first-child,.side .card:last-child{grid-column:auto}.brand h1{font-size:15px}.live{font-size:9px}.players{gap:6px}.player{padding:8px}.player-info strong{font-size:10px}}
-</style></head>
-<body><main>
-<header class="header"><div class="brand"><div class="mark">♞</div><div><h1>SHAXMAT AI</h1><p>DUEL ENGINE · EST. 2026</p></div></div><div class="live"><i></i><span id="connection">SERVER TEKSHIRILMOQDA</span></div></header>
-<section class="hero"><div class="kicker">AUTONOMOUS CHESS ARENA</div><h2>Ikki sun’iy intellekt. Bitta taxta.</h2><p>Groq va Gemini o‘zaro shaxmat o‘ynaydi.</p></section>
-<div class="arena">
-<section class="board-panel">
- <div class="players">
-  <div class="player" id="whitePlayer"><div class="avatar">♙</div><div class="player-info"><strong>GROQ</strong><small>OQ DONALAR · AI</small></div><i class="turn"></i></div>
-  <div class="player" id="blackPlayer"><div class="avatar dark">♟</div><div class="player-info"><strong>GEMINI</strong><small>QORA DONALAR · AI</small></div><i class="turn"></i></div>
- </div>
- <div class="board-shell"><div id="board" class="board" role="img" aria-label="Shaxmat taxtasi"></div></div>
- <div class="board-caption"><span id="turnLabel">OQ YURISHI</span><span id="moveCount">0 YURISH</span></div>
+:root{color-scheme:dark;--bg:#0b121b;--panel:#131f2c;--panel2:#1b2b3b;--line:#2b3d50;--text:#eef4f8;--muted:#91a3b5;--gold:#e1bd79;--green:#72c49b}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}body{overflow:hidden}.app{height:100%;display:grid;grid-template-rows:auto 1fr}.top{z-index:500;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:linear-gradient(110deg,#172737,#101a25);border-bottom:1px solid var(--line);box-shadow:0 8px 28px #0004}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#d9bd83,#987342);display:grid;place-items:center;color:#172332;font-size:22px;font-weight:900;box-shadow:0 6px 18px #0004}.brand h1{font-size:15px;letter-spacing:1.6px;margin:0;font-weight:800}.brand p{font-size:10px;color:var(--muted);margin:3px 0 0;letter-spacing:1.5px}.top-right{display:flex;align-items:center;gap:9px}.status{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #72c49b88}.btn{border:1px solid #41556a;background:#213346;color:var(--text);border-radius:10px;padding:10px 13px;font:700 11px Manrope;cursor:pointer;white-space:nowrap}.btn.gold{background:var(--gold);border-color:var(--gold);color:#172332}.layout{min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr)}.sidebar{z-index:400;background:linear-gradient(180deg,#142130,#101923);border-right:1px solid var(--line);padding:19px 15px;overflow:auto}.eyebrow{font-size:9px;color:var(--gold);letter-spacing:2.4px;font-weight:800}.sidebar h2{font-size:21px;letter-spacing:-.7px;margin:8px 0 5px}.intro{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 19px}.search{display:flex;gap:7px;margin-bottom:18px}.search input{min-width:0;width:100%;background:#0c1621;border:1px solid #34485d;border-radius:10px;color:var(--text);padding:11px 12px;font:12px Manrope;outline:none}.search input:focus{border-color:var(--gold)}.section-title{font-size:9px;letter-spacing:1.8px;color:#9eafc0;font-weight:800;margin:18px 0 9px}.places{display:grid;gap:6px}.place{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border:1px solid transparent;background:#182737;color:var(--text);border-radius:11px;cursor:pointer}.place:active{transform:scale(.99)}.place .pin{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#293c4f;color:var(--gold);font-size:14px}.place strong{font-size:11px;display:block}.place small{display:block;font-size:9px;color:var(--muted);margin-top:2px}.place:hover,.place.active{border-color:#8d744c;background:#223346}.region-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.region{background:#101c28;border:1px solid #2a3d50;color:#cbd6df;border-radius:9px;padding:9px 7px;font:600 10px Manrope;cursor:pointer}.region:hover{border-color:var(--gold);color:var(--gold)}.hint{font-size:9px;color:#7f92a5;line-height:1.6;margin-top:18px;padding-top:13px;border-top:1px solid #2b3c4e}.map-wrap{position:relative;min-width:0;min-height:0;background:#d9e0dc}.map{position:absolute;inset:0}.map-tools{position:absolute;z-index:450;top:15px;right:15px;display:flex;flex-direction:column;gap:8px}.tool{width:39px;height:39px;border:1px solid #c7d0d3;background:#f8faf9;color:#1a2b36;border-radius:11px;font-size:17px;font-weight:800;box-shadow:0 4px 16px #132b3b22;cursor:pointer}.map-label{position:absolute;z-index:450;left:15px;bottom:15px;background:#101c28eF;border:1px solid #536678;border-radius:12px;padding:10px 13px;box-shadow:0 8px 25px #0003}.map-label strong{display:block;font-size:11px}.map-label span{display:block;font-size:9px;color:#b0bfcb;margin-top:3px}.leaflet-container{font-family:Manrope,system-ui,sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#142231;color:#eef4f8}.leaflet-popup-content{font-size:11px;line-height:1.6}.leaflet-popup-content b{font-size:13px}.leaflet-control-attribution{font-size:9px!important}.leaflet-control-zoom a{color:#1b2b3a!important}@media(max-width:700px){.top{padding:11px 12px}.brand h1{font-size:12px}.brand p{font-size:8px}.logo{width:37px;height:37px}.status{display:none}.top-right .btn{padding:9px 10px;font-size:10px}.layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.sidebar{padding:12px 12px 10px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}.sidebar h2{font-size:17px;margin:4px 0}.intro{display:none}.eyebrow{font-size:8px}.search{margin:9px 0}.section-title{display:none}.places{display:flex;overflow-x:auto;padding-bottom:4px}.place{flex:0 0 auto;width:auto;padding:7px 9px;gap:7px}.place .pin{width:25px;height:25px}.place strong{font-size:10px}.place small{display:none}.region-grid,.hint{display:none}.map-wrap{min-height:0}.map-tools{top:10px;right:10px}.map-label{left:10px;bottom:10px;padding:8px 10px}} 
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">UZ</div><div><h1>O‘ZBEKISTON XARITASI</h1><p>INTERAKTIV GEOGRAFIK XARITA</p></div></div><div class="top-right"><div class="status"><i class="dot"></i> XARITA FAOL</div><button class="btn gold" id="whole">Butun mamlakat</button></div></header>
+<div class="layout">
+<aside class="sidebar">
+<div class="eyebrow">GEOGRAFIK NAVIGATSIYA</div><h2>O‘zbekiston</h2><p class="intro">Shahar va viloyatlarni tanlang. Xaritani kattalashtiring, kichraytiring va hududlarni o‘rganing.</p>
+<div class="search"><input id="search" type="search" placeholder="Shahar yoki viloyatni izlash…"><button class="btn" id="find">Topish</button></div>
+<div class="section-title">MASHHUR SHAHARLAR</div><div class="places" id="places"></div>
+<div class="section-title">VILOYATLAR VA HUDUDLAR</div><div class="region-grid" id="regions"></div>
+<div class="hint">Xarita OpenStreetMap ma’lumotlari asosida ishlaydi. Internet aloqasi talab qilinadi. Joylashuv tugmasi faqat ruxsat berilganda ishlaydi.</div>
+</aside>
+<section class="map-wrap"><div id="map" class="map" aria-label="O‘zbekiston interaktiv xaritasi"></div>
+<div class="map-tools"><button class="tool" id="plus" aria-label="Kattalashtirish">+</button><button class="tool" id="minus" aria-label="Kichraytirish">−</button><button class="tool" id="locate" aria-label="Mening joylashuvim">◎</button></div>
+<div class="map-label"><strong id="mapTitle">O‘zbekiston Respublikasi</strong><span id="mapSub">Markaziy Osiyo · 12 viloyat va Qoraqalpog‘iston</span></div>
 </section>
-<aside class="side">
- <section class="card"><div class="card-head"><h3>PARTIYA HOLATI</h3><span class="pill" id="gameTag">KUTILMOQDA</span></div><p class="status-title" id="state">Ulanish tekshirilmoqda</p><div class="status-detail" id="detail">Server va AI kalitlari holati aniqlanmoqda.</div><div class="meter"><span id="progress"></span></div></section>
- <section class="card"><div class="card-head"><h3>BOSHQARUV</h3><span class="pill">LIVE MATCH</span></div><div class="actions"><button id="toggle" class="btn primary" disabled>▶ Boshlash</button><button id="reset" class="btn subtle" disabled>↻ Yangi o‘yin</button><button id="retry" class="btn subtle" disabled>⟳ Qayta urinish</button><button id="flip" class="btn subtle">⇅ Taxtani aylantirish</button></div><div class="settings"><label for="speed">Yurish tezligi</label><select id="speed"><option value="500">Tez</option><option value="1200" selected>Odatiy</option><option value="2400">Sekin</option></select></div><p class="notice">Har bir yurish shaxmat qoidalari bo‘yicha serverda tekshiriladi. API limitlari provayderlarga bog‘liq.</p></section>
- <section class="card"><div class="card-head"><h3>YURISHLAR TARIXI</h3><span class="pill" id="historyCount">0</span></div><div id="moves" class="moves"><span class="empty">Partiya hali boshlanmadi.</span></div></section>
-</aside></div>
-<footer class="footer"><span>SHAXMAT AI · GEMINI VS GROQ</span><span>FAIR PLAY · LEGAL MOVES ONLY</span></footer>
-</main>
-<script type="module">
-import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
-const $=id=>document.getElementById(id);
-const game=new Chess(),board=$("board");
-const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
-let running=false,thinking=false,flipped=false,lastMove=null,delay=1200,timer=null,requestId=0,ready=false,failed=false;
-const uci=m=>m.from+m.to+(m.promotion||"");
-function setStatus(title,detail,tag="TAYYOR",error=false){$("state").textContent=title;$("detail").textContent=detail;$("detail").classList.toggle("error",error);$("gameTag").textContent=tag;}
-function controls(){$("toggle").textContent=running?"Ⅱ Pauza":"▶ Davom etish";$("toggle").disabled=!ready||game.isGameOver();$("reset").disabled=!ready;$("retry").disabled=!ready||!failed;}
-function render(){
- board.innerHTML="";
- const files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"];
- const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
- for(let r=0;r<8;r++)for(let f=0;f<8;f++){
-  const square=files[f]+ranks[r],piece=game.get(square),el=document.createElement("div");
-  el.className="sq "+((r+f)%2===0?"light":"dark")+(lastMove&&(lastMove.from===square||lastMove.to===square)?" last":"");
-  if(f===0){const c=document.createElement("span");c.className="coord";c.textContent=ranks[r];el.append(c)}
-  if(r===7){const c=document.createElement("span");c.className="coord file";c.textContent=files[f];el.append(c)}
-  if(piece){const p=document.createElement("span");p.className="piece "+(piece.color==="w"?"white":"black");p.textContent=glyph[piece.color+piece.type];el.append(p)}
-  board.append(el);
- }
- const hist=game.history();
- $("moves").innerHTML=hist.length?Array.from({length:Math.ceil(hist.length/2)},(_,i)=>{const row=document.createElement("div");row.className="move-row";const n=document.createElement("b");n.textContent=(i+1)+".";const w=document.createElement("span");w.textContent=hist[i*2]||"";const b=document.createElement("span");b.textContent=hist[i*2+1]||"";row.append(n,w,b);return row.outerHTML}).join(""):'<span class="empty">Partiya hali boshlanmadi.</span>';
- $("moves").scrollTop=$("moves").scrollHeight;
- $("moveCount").textContent=hist.length+" YURISH";$("historyCount").textContent=hist.length;
- $("turnLabel").textContent=game.isGameOver()?"PARTIYA YAKUNLANDI":(game.turn()==="w"?"OQ YURISHI":"QORA YURISHI");
- $("whitePlayer").classList.toggle("active",!game.isGameOver()&&game.turn()==="w"&&running);
- $("blackPlayer").classList.toggle("active",!game.isGameOver()&&game.turn()==="b"&&running);
- $("progress").style.width=Math.min(100,hist.length/80*100)+"%";
-}
-function finishIfOver(){
- if(!game.isGameOver())return false;
- running=false;thinking=false;failed=false;
- if(game.isCheckmate())setStatus("Shaxmat — MAT",game.turn()==="w"?"Qora tomon g‘alaba qozondi.":"Oq tomon g‘alaba qozondi.","MAT");
- else if(game.isStalemate())setStatus("Durrang","Pat holati — yurish imkoni yo‘q.","DURRANG");
- else if(game.isThreefoldRepetition())setStatus("Durrang","Uch marta takrorlangan pozitsiya.","DURRANG");
- else if(game.isInsufficientMaterial())setStatus("Durrang","Mat qilish uchun yetarli figura qolmadi.","DURRANG");
- else setStatus("Durrang","50 yurish qoidasi yoki boshqa durang holati.","DURRANG");
- controls();return true;
-}
-async function takeTurn(id){
- if(!running||thinking||id!==requestId||game.isGameOver())return;
- thinking=true;failed=false;controls();render();
- const player=game.turn()==="w"?"Groq":"Gemini";
- setStatus(player+" o‘ylayapti…","Eng yaxshi qonuniy yurish tanlanmoqda.", "AI ISHLAYAPTI");
- try{
-  const response=await fetch("/api/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fen:game.fen(),history:game.history(),player})});
-  const data=await response.json().catch(()=>({}));
-  if(id!==requestId)return;
-  if(!response.ok)throw new Error(data.error||player+" API xatosi ("+response.status+")");
-  const move=game.move({from:data.move.slice(0,2),to:data.move.slice(2,4),promotion:data.move[4]||"q"});
-  if(!move)throw new Error("Server yuborgan yurish shaxmat taxtasida qabul qilinmadi.");
-  lastMove={from:move.from,to:move.to};thinking=false;failed=false;render();
-  if(finishIfOver())return;
-  setStatus(move.san+" — "+player, (data.model?data.model+" · ":"")+"Keyingi yurish: "+(game.turn()==="w"?"Groq":"Gemini"),"O‘YIN DAVOM ETMOQDA");
-  controls();
-  if(running)timer=setTimeout(()=>takeTurn(id),delay);
- }catch(error){
-  if(id!==requestId)return;
-  thinking=false;running=false;failed=true;setStatus("Yurish amalga oshmadi",error.message,"XATOLIK",true);controls();render();
- }
-}
-function start(){if(!ready||game.isGameOver())return;running=true;failed=false;requestId++;controls();takeTurn(requestId);}
-$("toggle").onclick=()=>{if(running){running=false;requestId++;clearTimeout(timer);thinking=false;setStatus("Pauza","Partiya vaqtincha to‘xtatildi.","PAUZA");controls();render()}else start()};
-$("reset").onclick=()=>{requestId++;clearTimeout(timer);game.reset();lastMove=null;running=false;thinking=false;failed=false;render();setStatus("Yangi partiya tayyor","Boshlash tugmasini bosing.","TAYYOR");controls();start()};
-$("retry").onclick=()=>{if(failed){failed=false;start()}};
-$("flip").onclick=()=>{flipped=!flipped;render()};
-$("speed").onchange=e=>{delay=Number(e.target.value)};
-async function init(){
- try{
-  const response=await fetch("/api/status",{cache:"no-store"});if(!response.ok)throw new Error("Server statusi olinmadi.");
-  const s=await response.json();ready=s.geminiConfigured&&s.groqConfigured;
-  $("connection").textContent=ready?"AI SERVER ONLINE":"API KALITLARI KERAK";
-  $("connection").previousElementSibling.style.background=ready?"var(--green)":"var(--red)";
-  if(ready)setStatus("Partiya boshlashga tayyor","Oq — Groq · Qora — Gemini","ONLINE");
-  else setStatus("API kalitlari sozlanmagan",(!s.groqConfigured?"GROQ_API_KEY ":"")+(!s.geminiConfigured?"GEMINI_API_KEY":"")+" Render Environment bo‘limiga qo‘shilishi kerak.","SOZLASH KERAK",true);
-  controls();
- }catch(error){$("connection").textContent="SERVER OFFLINE";setStatus("Server bilan aloqa yo‘q",error.message,"OFFLINE",true);ready=false;controls()}
-}
-render();init();
-</script></body></html>
+</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const cities=[
+{name:"Toshkent",kind:"Poytaxt",lat:41.2995,lng:69.2401},
+{name:"Samarqand",kind:"Tarixiy shahar",lat:39.6542,lng:66.9597},
+{name:"Buxoro",kind:"Tarixiy shahar",lat:39.7747,lng:64.4286},
+{name:"Andijon",kind:"Shahar",lat:40.7821,lng:72.3442},
+{name:"Namangan",kind:"Shahar",lat:40.9983,lng:71.6726},
+{name:"Farg‘ona",kind:"Shahar",lat:40.3864,lng:71.7864},
+{name:"Nukus",kind:"Qoraqalpog‘iston",lat:42.4619,lng:59.6166},
+{name:"Urganch",kind:"Xorazm",lat:41.5500,lng:60.6333},
+{name:"Qarshi",kind:"Qashqadaryo",lat:38.8606,lng:65.7891},
+{name:"Termiz",kind:"Surxondaryo",lat:37.2242,lng:67.2783},
+{name:"Jizzax",kind:"Jizzax viloyati",lat:40.1158,lng:67.8422},
+{name:"Navoiy",kind:"Navoiy viloyati",lat:40.1039,lng:65.3688},
+{name:"Guliston",kind:"Sirdaryo",lat:40.4897,lng:68.7842}
+];
+const regions=[
+{name:"Qoraqalpog‘iston",lat:43.0,lng:59.0,z:6.5},{name:"Andijon",lat:40.78,lng:72.34,z:9},
+{name:"Buxoro",lat:40.0,lng:63.8,z:7},{name:"Jizzax",lat:40.2,lng:67.7,z:8},
+{name:"Qashqadaryo",lat:38.8,lng:66.3,z:7.5},{name:"Navoiy",lat:42.0,lng:64.0,z:7},
+{name:"Namangan",lat:41.0,lng:71.6,z:9},{name:"Samarqand",lat:39.7,lng:66.9,z:8.5},
+{name:"Surxondaryo",lat:37.8,lng:67.2,z:7.5},{name:"Sirdaryo",lat:40.5,lng:68.7,z:8.5},
+{name:"Toshkent",lat:41.1,lng:69.5,z:8},{name:"Farg‘ona",lat:40.4,lng:71.8,z:9},
+{name:"Xorazm",lat:41.5,lng:60.5,z:8}
+];
+const map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([41.2,64.5],5.6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const bounds=L.latLngBounds([[36.8,55.8],[45.7,73.3]]);
+map.setMaxBounds(bounds.pad(.35));
+const markers=[];
+const icon=L.divIcon({className:'',html:'<div style="width:13px;height:13px;background:#d4a95e;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 9px #182c3c88"></div>',iconSize:[13,13],iconAnchor:[6,6]});
+cities.forEach(c=>{const m=L.marker([c.lat,c.lng],{icon}).addTo(map).bindPopup('<b>'+c.name+'</b><br>'+c.kind);markers.push({data:c,marker:m})});
+function focus(c){map.flyTo([c.lat,c.lng],c.z||9,{duration:1.1});if(c.marker)c.marker.openPopup();$('mapTitle').textContent=c.name;$('mapSub').textContent=c.kind||'Tanlangan hudud';document.querySelectorAll('.place').forEach(b=>b.classList.toggle('active',b.dataset.name===c.name))}
+function $(id){return document.getElementById(id)}
+$('places').innerHTML=cities.slice(0,8).map(c=>'<button class="place" data-name="'+c.name+'"><span class="pin">⌖</span><span><strong>'+c.name+'</strong><small>'+c.kind+'</small></span></button>').join('');
+$('places').querySelectorAll('.place').forEach(b=>b.onclick=()=>{const c=cities.find(x=>x.name===b.dataset.name);focus({...c,marker:markers.find(x=>x.data.name===c.name).marker,z:c.name==='Toshkent'?10:9})});
+$('regions').innerHTML=regions.map(r=>'<button class="region" data-name="'+r.name+'">'+r.name+'</button>').join('');
+$('regions').querySelectorAll('.region').forEach(b=>b.onclick=()=>{const r=regions.find(x=>x.name===b.dataset.name);focus({...r,kind:'Hudud xaritada ko‘rsatilmoqda'})});
+function search(){const q=$('search').value.trim().toLocaleLowerCase('uz');if(!q)return;const found=[...cities,...regions].find(x=>x.name.toLocaleLowerCase('uz').includes(q));if(found)focus(found);else{$('mapTitle').textContent='Joy topilmadi';$('mapSub').textContent='Boshqa nom bilan qayta qidiring.'}}
+$('find').onclick=search;$('search').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+$('whole').onclick=()=>{map.flyToBounds(bounds,{padding:[25,25],duration:1.2});$('mapTitle').textContent='O‘zbekiston Respublikasi';$('mapSub').textContent='Markaziy Osiyo · umumiy ko‘rinish';document.querySelectorAll('.place').forEach(b=>b.classList.remove('active'))};
+$('plus').onclick=()=>map.zoomIn();$('minus').onclick=()=>map.zoomOut();
+$('locate').onclick=()=>{if(!navigator.geolocation){$('mapTitle').textContent='Joylashuv mavjud emas';return}navigator.geolocation.getCurrentPosition(p=>{map.flyTo([p.coords.latitude,p.coords.longitude],13);L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('Sizning joylashuvingiz').openPopup();$('mapTitle').textContent='Sizning joylashuvingiz';$('mapSub').textContent='Brauzer ruxsati bilan aniqlandi'},()=>{$('mapTitle').textContent='Joylashuvga ruxsat berilmadi';$('mapSub').textContent='Telefon sozlamalaridan lokatsiyaga ruxsat bering.'},{enableHighAccuracy:true,timeout:10000})};
+setTimeout(()=>map.invalidateSize(),250);
+</script>
+</body></html>
