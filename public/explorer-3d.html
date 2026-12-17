@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>3D Explorer — Prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:#eef6ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}#game{position:fixed;inset:0}canvas{display:block}#hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}.panel{background:#0a1726cc;border:1px solid #6ca3c955;border-radius:14px;padding:10px 13px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}.title{font-weight:800;letter-spacing:.12em;font-size:13px}.sub{font-size:11px;color:#a9c4d8;margin-top:3px}#hint{position:fixed;left:50%;top:15px;transform:translateX(-50%);text-align:center;font-size:12px;color:#c4d8e8;background:#0a1726aa;padding:9px 13px;border-radius:99px;pointer-events:none;white-space:nowrap}#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,50px);gap:6px;pointer-events:auto}.ctl{border:1px solid #9bc9e877;background:#102a40cc;color:white;border-radius:13px;font-size:18px;font-weight:700;touch-action:none;user-select:none}.ctl:active{background:#28628a}.jump{width:76px;height:76px;border-radius:50%;pointer-events:auto;align-self:end;background:#17658dcc}#status{font-size:12px;color:#b8d0df} @media(min-width:800px){#controls{opacity:.7}.pad{grid-template-columns:repeat(3,60px)}}
+</style></head><body><div id="game"></div>
+<div id="hud"><div class="panel"><div class="title">NOVA • EXPLORER</div><div class="sub">3D harakat prototipi</div></div><div class="panel" id="status">Masofa: 0 m</div></div>
+<div id="hint">WASD / strelkalar — yurish · Space — sakrash · Sichqoncha — kamerani aylantirish</div>
+<div id="controls"><div class="pad"><div></div><button class="ctl" data-k="forward">▲</button><div></div><button class="ctl" data-k="left">◀</button><button class="ctl" data-k="back">▼</button><button class="ctl" data-k="right">▶</button></div><button class="ctl jump" data-k="jump">SAKRA</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.Fog(0x91b8ca,24,90);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,150);camera.position.set(0,4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f6ff,0x52606c,2));const sun=new THREE.DirectionalLight(0xffedcf,3);sun.position.set(-8,14,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,m=0,r=.55)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x536c61));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(160,80,0x9eb6a3,0x6f887b);grid.position.y=.012;scene.add(grid);
+// distant landscape
+for(let i=0;i<34;i++){const h=2+Math.random()*8,mesh=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*5,h,5),mat(i%2?0x567e79:0x6c8d80));mesh.position.set((Math.random()-.5)*100,h/2-1,-18-Math.random()*65);mesh.castShadow=true;scene.add(mesh)}
+const armor=mat(0x667d8b,.72,.3),dark=mat(0x1a2935,.35,.45),gold=mat(0xc5a15c,.72,.25),glow=mat(0x69d7e8,.4,.2),skin=mat(0xc18f70),cloth=mat(0x263e52,.15,.8);
+const hero=new THREE.Group();scene.add(hero);const rig=new THREE.Group();hero.add(rig);
+function part(parent,geo,material,pos){const o=new THREE.Mesh(geo,material);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+const sphere=new THREE.SphereGeometry(1,24,16),box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+part(rig,box(.72,.82,.42),cloth,[0,1.55,0]);part(rig,box(.84,.56,.48),armor,[0,1.78,0]);
+part(rig,box(.24,.56,.49),dark,[0,1.25,0]);
+const head=new THREE.Group();head.position.set(0,2.27,0);rig.add(head);part(head,sphere,skin,[0,0,0]);part(head,box(.48,.18,.52),armor,[0,.22,0]);part(head,box(.5,.09,.28),gold,[0,.09,.22]);part(head,box(.36,.07,.07),glow,[0,.02,.39]);
+for(const x of [-1,1]){part(rig,sphere,armor,[x*.49,1.88,0]).scale.set(.34,.35,.34);part(rig,box(.25,.55,.25),dark,[x*.55,1.48,0]);part(rig,sphere,gold,[x*.55,1.21,.02]).scale.set(.16,.17,.16);part(rig,box(.22,.48,.24),armor,[x*.55,.96,0]);part(rig,box(.29,.22,.42),dark,[x*.55,.69,.08]);part(rig,box(.34,.18,.5),gold,[x*.55,.58,.08]);}
+part(rig,box(.38,.62,.38),dark,[-.22,.48,0]);part(rig,box(.38,.62,.38),dark,[.22,.48,0]);part(rig,box(.42,.2,.48),armor,[-.22,.17,.06]);part(rig,box(.42,.2,.48),armor,[.22,.17,.06]);
+const cape=part(rig,box(.68,.8,.08),cloth,[0,1.35,-.32]);cape.rotation.x=-.12;
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.7,32),new THREE.MeshBasicMaterial({color:0x172b31,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;hero.add(shadow);
+const keys={};let jumping=false,vy=0,walk=0,yaw=0,camYaw=0,dist=0;
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const down=e=>{e.preventDefault();keys[k]=true};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+function update(dt){const f=keys.KeyW||keys.ArrowUp||keys.forward,b=keys.KeyS||keys.ArrowDown||keys.back,l=keys.KeyA||keys.ArrowLeft||keys.left,r=keys.KeyD||keys.ArrowRight||keys.right;let dx=(r?1:0)-(l?1:0),dz=(b?1:0)-(f?1:0);const moving=dx!==0||dz!==0;if(moving){const len=Math.hypot(dx,dz);dx/=len;dz/=len;const a=camYaw;const wx=dx*Math.cos(a)+dz*Math.sin(a),wz=-dx*Math.sin(a)+dz*Math.cos(a);hero.position.x+=wx*4.2*dt;hero.position.z+=wz*4.2*dt;hero.rotation.y=Math.atan2(wx,wz);walk+=dt*9;dist+=dt*4.2;rig.position.y=Math.abs(Math.sin(walk))*0.055;cape.rotation.x=-.12+Math.sin(walk*.5)*.08; }
+if((keys.Space||keys.jump)&&!jumping){vy=6.5;jumping=true}hero.position.y+=vy*dt;vy-=17*dt;if(hero.position.y<=0){hero.position.y=0;vy=0;jumping=false}
+const target=new THREE.Vector3(hero.position.x,1.3+hero.position.y,hero.position.z);const offset=new THREE.Vector3(Math.sin(camYaw)*7,3.2,Math.cos(camYaw)*7);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target);document.querySelector('#status').textContent='Masofa: '+Math.floor(dist)+' m';
+}
+let prev=performance.now();function loop(t){const dt=Math.min((t-prev)/1000,.04);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
