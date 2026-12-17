@@ -1,20 +1,19 @@
-# SHAXMAT AI — Gemini vs Groq
+# O‘zbekiston interaktiv xaritasi
 
-Gemini plays White and Groq plays Black. Each AI is given the current position and legal moves; the server rejects any response that is not a legal move.
+Telefon va kompyuter uchun mos, OpenStreetMap asosidagi interaktiv O‘zbekiston xaritasi.
 
-## Required Render environment variables
+## Imkoniyatlar
+- O‘zbekistonning umumiy xaritasini ko‘rish
+- Shaharlar va viloyatlarni tanlab xaritada yaqinlashtirish
+- Shahar yoki hudud nomi bo‘yicha qidirish
+- Xarita masshtabini o‘zgartirish
+- Brauzer ruxsati bilan joriy joylashuvni ko‘rsatish
 
-- `GEMINI_API_KEY` — Google AI Studio API key
-- `GROQ_API_KEY` — Groq API key
+## Ishga tushirish
 
-Optional model overrides:
-- `GEMINI_MODEL` (default: `gemini-3.8-flash`)
-- `GROQ_MODEL` (default: `openai/gpt-oss-120b`)
-
-Add keys only in Render → Environment. Never commit API keys to GitHub or put them in browser code.
-
-## Start
 ```bash
 npm install
 npm start
 ```
+
+Xarita qatlamlari OpenStreetMap xizmatidan olinadi, shuning uchun internet kerak. Xarita ma’lumotlari va tile xizmatiga OpenStreetMap attribution qo‘llanadi.
