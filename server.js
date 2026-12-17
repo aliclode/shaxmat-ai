@@ -2,36 +2,92 @@ const express = require("express");
 const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 10000;
-
-const engineFiles = {
-  "stockfish-17.1-lite-single-03e3232.js": {
-    url: "https://cdn.jsdelivr.net/npm/stockfish@17.1.0/bin/stockfish-17.1-lite-single-03e3232.js",
-    type: "text/javascript; charset=utf-8"
-  },
-  "stockfish-17.1-lite-single-03e3232.wasm": {
-    url: "https://cdn.jsdelivr.net/npm/stockfish@17.1.0/bin/stockfish-17.1-lite-single-03e3232.wasm",
-    type: "application/wasm"
-  }
-};
+app.use(express.json({ limit: "32kb" }));
 
 app.get("/healthz", (_req, res) => res.status(200).send("ok"));
+app.get("/api/status", (_req, res) => res.json({
+  geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+  groqConfigured: Boolean(process.env.GROQ_API_KEY)
+}));
 
-app.get("/engine/:file", async (req, res) => {
-  const asset = engineFiles[req.params.file];
-  if (!asset) return res.status(404).send("Engine file not found");
+function extractUci(text) {
+  const match = String(text || "").match(/\b([a-h][1-8][a-h][1-8][qrbn]?)\b/i);
+  return match ? match[1].toLowerCase() : null;
+}
+
+async function askGemini(prompt) {
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.1, maxOutputTokens: 100 }
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("Gemini API error:", response.status, data);
+    throw new Error(data.error?.message || `Gemini API xatosi (${response.status})`);
+  }
+  return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+}
+
+async function askGroq(prompt) {
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: "You are a chess engine interface. Return exactly one legal UCI move and nothing else." },
+        { role: "user", content: prompt }
+      ],
+      temperature: 0.1,
+      max_completion_tokens: 100
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("Groq API error:", response.status, data);
+    throw new Error(data.error?.message || `Groq API xatosi (${response.status})`);
+  }
+  return data.choices?.[0]?.message?.content || "";
+}
+
+app.post("/api/move", async (req, res) => {
+  const { fen, history, legalMoves, player } = req.body || {};
+  const isGemini = player === "Gemini";
+  const provider = isGemini ? "Gemini" : "Groq";
+  const apiKey = isGemini ? process.env.GEMINI_API_KEY : process.env.GROQ_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: `${provider} API kaliti Render Environment’da sozlanmagan.` });
+  if (typeof fen !== "string" || !Array.isArray(legalMoves) || legalMoves.length === 0) {
+    return res.status(400).json({ error: "Shaxmat holati yoki qonuniy yurishlar noto‘g‘ri yuborildi." });
+  }
+  if (legalMoves.length > 250 || legalMoves.some(m => typeof m !== "string" || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m))) {
+    return res.status(400).json({ error: "Yurishlar ro‘yxati noto‘g‘ri." });
+  }
+  const prompt = [
+    "You are playing a serious chess game. Choose the strongest move you can find.",
+    "Return exactly one move in UCI format, such as e2e4 or e7e8q. No explanation, punctuation, markdown, or extra text.",
+    `Current position (FEN): ${fen}`,
+    `Moves played (SAN): ${Array.isArray(history) ? history.slice(-40).join(" ") : ""}`,
+    `Legal moves (choose exactly one from this list): ${legalMoves.join(", ")}`
+  ].join("\n");
   try {
-    const upstream = await fetch(asset.url);
-    if (!upstream.ok) return res.status(502).send("Engine asset could not be loaded");
-    res.set("Content-Type", asset.type);
-    res.set("Cache-Control", "public, max-age=86400");
-    const data = Buffer.from(await upstream.arrayBuffer());
-    res.status(200).send(data);
+    const raw = isGemini ? await askGemini(prompt) : await askGroq(prompt);
+    const move = extractUci(raw);
+    if (!move || !legalMoves.includes(move)) {
+      console.warn(`${provider} returned an illegal/unreadable move:`, raw);
+      return res.status(422).json({ error: `${provider} qonuniy yurish qaytarmadi. Qayta urinib ko‘ring.` });
+    }
+    res.json({ move, provider });
   } catch (error) {
-    console.error("Stockfish asset proxy error:", error);
-    res.status(502).send("Engine asset loading failed");
+    res.status(502).json({ error: error.message || `${provider} bilan bog‘lanib bo‘lmadi.` });
   }
 });
 
 app.use(express.static(path.join(__dirname, "public")));
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
-app.listen(PORT, "0.0.0.0", () => console.log(`Chess AI server listening on ${PORT}`));
+app.listen(PORT, "0.0.0.0", () => console.log(`Gemini vs Groq Chess server listening on ${PORT}`));
