@@ -1,16 +1,19 @@
-# OQ QILICHBOZ — DUEL
+# NOVA 3D Explorer
 
-Real-time 3D duel: human player versus Groq-controlled AI. Three.js is loaded from jsDelivr CDN.
+A mobile-friendly 3D character movement prototype built with Three.js.
 
-## Render
-- Runtime: Node
-- Build: `npm install`
-- Start: `npm start`
-- Health check: `/healthz`
-- Set `GROQ_API_KEY` in Render environment variables.
+## Features
+- 3D armored explorer character
+- Walking and running movement
+- Jumping
+- Follow camera with pointer drag
+- Touch controls for phones
+- Lightweight Express static server
 
-## Controls
-- Desktop: WASD / arrows, Space to attack, Shift to dodge.
-- Mobile: joystick, Attack and Dodge buttons.
+## Run
+```bash
+npm install
+npm start
+```
 
-The AI requests tactical decisions from Groq about every 0.85 seconds. A local fallback behavior keeps the opponent moving if the API is temporarily unavailable.
+Open the root URL in a browser. Health endpoint: `/healthz`.
