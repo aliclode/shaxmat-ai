@@ -1,13 +1,12 @@
 {
-  "name": "shaxmat-ai",
-  "version": "2.0.0",
+  "name": "uzbekiston-xaritasi",
+  "version": "1.0.0",
   "private": true,
-  "description": "Gemini vs Groq autonomous chess arena",
+  "description": "Interactive map of Uzbekistan with city and region navigation",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "chess.js": "^1.4.0",
     "express": "^4.21.2"
   },
   "engines": {
