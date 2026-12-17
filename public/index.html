@@ -12,12 +12,12 @@ main{width:min(100%,900px);margin:auto;padding:26px 18px 36px}.top{text-align:ce
 @media(max-width:680px){main{padding:18px 12px}.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.board-wrap{padding:7px}.sq{font-size:clamp(27px,10vw,50px)}}
 </style></head>
 <body><main>
-<header class="top"><div class="eyebrow">AUTONOMOUS CHESS ARENA</div><h1>SHAXMAT AI</h1><p>Gemini vs Groq · AI vs AI · Oq — Gemini, qora — Groq</p></header>
+<header class="top"><div class="eyebrow">AUTONOMOUS CHESS ARENA</div><h1>SHAXMAT AI</h1><p>Gemini vs Groq · AI vs AI · Oq — Groq, qora — Gemini</p></header>
 <div class="layout"><section class="board-wrap"><div id="board" class="board" aria-label="Shaxmat taxtasi"></div></section>
 <aside class="side">
 <section class="card"><h2>JANG HOLATI</h2><div class="status"><strong id="state">Dvigatel yuklanmoqda…</strong><span class="muted" id="detail">Stockfish ishga tushirilmoqda</span></div></section>
-<section class="card"><h2>O‘YINCHILAR</h2><div class="players"><div class="player"><span><i class="dot white"></i>OQ — Gemini</span><b>AI</b></div><div class="player"><span><i class="dot black"></i>QORA — Groq</span><b>AI</b></div></div></section>
-<section class="card"><h2>BOSHQARUV</h2><div class="controls"><button id="toggle" class="btn primary" disabled>⏸ Pauza</button><button id="reset" class="btn" disabled>↻ Qayta boshlash</button><button id="speed" class="btn">Tezlik: odatiy</button><button id="flip" class="btn">Taxtani aylantirish</button></div><div class="notice">Gemini oq donalarda, Groq qora donalarda o‘ynaydi. Har bir yurish qonuniyligi tekshiriladi. API kalitlarini Render Environment’da saqlang.</div></section>
+<section class="card"><h2>O‘YINCHILAR</h2><div class="players"><div class="player"><span><i class="dot white"></i>OQ — Groq</span><b>AI</b></div><div class="player"><span><i class="dot black"></i>QORA — Gemini</span><b>AI</b></div></div></section>
+<section class="card"><h2>BOSHQARUV</h2><div class="controls"><button id="toggle" class="btn primary" disabled>⏸ Pauza</button><button id="reset" class="btn" disabled>↻ Qayta boshlash</button><button id="speed" class="btn">Tezlik: odatiy</button><button id="flip" class="btn">Taxtani aylantirish</button></div><div class="notice">Groq oq donalarda, Gemini qora donalarda o‘ynaydi. Har bir yurish qonuniyligi tekshiriladi. API kalitlarini Render Environment’da saqlang.</div></section>
 <section class="card"><h2>YURISHLAR</h2><div id="moves" class="moves">Hali yurish yo‘q</div></section>
 </aside></div><div class="footer">SHAXMAT AI · GEMINI vs GROQ</div></main>
 <script type="module">
@@ -59,7 +59,7 @@ function uci(m){return m.from+m.to+(m.promotion||"")}
 async function playTurn(id){
  if(!running||thinking||game.isGameOver()||id!==requestId)return;
  thinking=true;update();
- const provider=game.turn()==="w"?"Gemini":"Groq";
+ const provider=game.turn()==="w"?"Groq":"Gemini";
  const legal=game.moves({verbose:true}).map(uci);
  try{
   const response=await fetch("/api/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fen:game.fen(),history:game.history(),legalMoves:legal,player:provider})});
@@ -84,7 +84,7 @@ async function checkKeys(){
    detailEl.textContent=[!s.geminiConfigured?"GEMINI_API_KEY":null,!s.groqConfigured?"GROQ_API_KEY":null].filter(Boolean).join(" va ")+" Render Environment’da qo‘shilishi kerak.";
   }else{
    stateEl.textContent="Tayyor";
-   detailEl.textContent="Gemini — oq, Groq — qora. O‘yinni boshlash uchun ▶ tugmasini bosing.";
+   detailEl.textContent="Groq — oq, Gemini — qora. O‘yinni boshlash uchun ▶ tugmasini bosing.";
   }
   document.getElementById("toggle").disabled=false;
   document.getElementById("reset").disabled=false;
