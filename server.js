@@ -16,34 +16,41 @@ function extractUci(text) {
 }
 
 async function askGemini(prompt) {
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+  const models = [...new Set([primaryModel, fallbackModel])];
   let lastError;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 100 }
-        })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok) {
-        return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 100 }
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.ok) {
+          console.log(`Gemini response received from model: ${model}`);
+          return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+        }
+        const message = data.error?.message || `Gemini API xatosi (${response.status})`;
+        console.error(`Gemini API error on ${model}:`, response.status, message);
+        lastError = new Error(message);
+        if (![429, 500, 502, 503, 504].includes(response.status)) throw lastError;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 1) break;
       }
-      const message = data.error?.message || `Gemini API xatosi (${response.status})`;
-      console.error("Gemini API error:", response.status, message);
-      lastError = new Error(message);
-      if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 2) break;
-    } catch (error) {
-      lastError = error;
-      if (attempt === 2) break;
+      if (attempt < 1) await new Promise(resolve => setTimeout(resolve, 1200));
     }
-    await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)));
+    console.warn(`Gemini model ${model} ishlamadi; keyingi model sinab ko'riladi.`);
   }
-  throw new Error(`Gemini hozir band yoki vaqtincha javob bermayapti. 3 marta qayta urinildi. Birozdan keyin yana boshlang. Tafsilot: ${lastError?.message || "noma'lum xato"}`);
+  throw new Error(`Gemini asosiy va zaxira modellari vaqtincha javob bermadi. Keyinroq qayta urinib ko'ring. Tafsilot: ${lastError?.message || "noma'lum xato"}`);
 }
 
 async function askGroq(prompt) {
