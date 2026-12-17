@@ -1,11 +1,20 @@
-# SHAXMAT AI
+# SHAXMAT AI — Gemini vs Groq
 
-A browser-based autonomous chess match: Stockfish plays both White and Black.
+Gemini plays White and Groq plays Black. Each AI is given the current position and legal moves; the server rejects any response that is not a legal move.
 
-## Run
+## Required Render environment variables
+
+- `GEMINI_API_KEY` — Google AI Studio API key
+- `GROQ_API_KEY` — Groq API key
+
+Optional model overrides:
+- `GEMINI_MODEL` (default: `gemini-3.8-flash`)
+- `GROQ_MODEL` (default: `openai/gpt-oss-120b`)
+
+Add keys only in Render → Environment. Never commit API keys to GitHub or put them in browser code.
+
+## Start
 ```bash
 npm install
 npm start
 ```
-
-The browser loads chess.js and the Stockfish 17.1 single-threaded WASM engine from jsDelivr. Both sides use Skill Level 20 and search depth 18. Actual playing strength and speed depend on the visitor's device and browser.
