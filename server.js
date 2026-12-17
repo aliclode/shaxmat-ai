@@ -17,20 +17,33 @@ function extractUci(text) {
 
 async function askGemini(prompt) {
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.1, maxOutputTokens: 100 }
-    })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    console.error("Gemini API error:", response.status, data);
-    throw new Error(data.error?.message || `Gemini API xatosi (${response.status})`);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 100 }
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+      }
+      const message = data.error?.message || `Gemini API xatosi (${response.status})`;
+      console.error("Gemini API error:", response.status, message);
+      lastError = new Error(message);
+      if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 2) break;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 2) break;
+    }
+    await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1)));
   }
-  return data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+  throw new Error(`Gemini hozir band yoki vaqtincha javob bermayapti. 3 marta qayta urinildi. Birozdan keyin yana boshlang. Tafsilot: ${lastError?.message || "noma'lum xato"}`);
 }
 
 async function askGroq(prompt) {
