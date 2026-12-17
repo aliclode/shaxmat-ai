@@ -1,103 +1,119 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111827"><title>SHAXMAT AI — Gemini vs Groq</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1018"><title>SHAXMAT AI — Chess Arena</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--muted:#9aa8c2;--gold:#e5b95c;--light:#e8edf5;--dark:#71819b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2944 0,#0b1020 58%);color:#f4f6fb;font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
-main{width:min(100%,900px);margin:auto;padding:26px 18px 36px}.top{text-align:center;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:4px;font-weight:800}.top h1{font-size:clamp(27px,6vw,42px);letter-spacing:2px;margin:8px 0}.top p{color:var(--muted);margin:0;font-size:14px}
-.layout{display:grid;grid-template-columns:minmax(0,560px) minmax(220px,1fr);gap:20px;align-items:start}.board-wrap{background:#0e1628;padding:10px;border:1px solid #2a3852;border-radius:18px;box-shadow:0 22px 60px #0006}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;border-radius:8px;overflow:hidden}.sq{min-width:0;min-height:0}.sq{display:flex;align-items:center;justify-content:center;position:relative;font-size:clamp(27px,7vw,58px);line-height:1;user-select:none}.sq.light{background:#e8dfca;color:#172033}.sq.dark{background:#71819b;color:#101827}.sq .piece{filter:drop-shadow(0 2px 1px #0005)}.sq.last{box-shadow:inset 0 0 0 4px #e5b95c99}.coord{position:absolute;font-size:9px;font-weight:700;opacity:.7;left:4px;top:3px}.side{display:grid;gap:12px}.card{background:linear-gradient(145deg,#19243a,#121a2b);border:1px solid #2b3953;border-radius:15px;padding:16px}.card h2{font-size:13px;letter-spacing:1.4px;color:var(--gold);margin:0 0 13px}.status{font-size:14px;line-height:1.5}.status strong{display:block;font-size:18px;margin-bottom:4px}.muted{color:var(--muted);font-size:12px}.players{display:grid;gap:10px}.player{display:flex;justify-content:space-between;align-items:center;background:#0e1729;padding:11px;border-radius:10px;font-size:13px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}.white{background:#f4f1e8}.black{background:#68758b}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:1px solid #40516e;background:#202d45;color:#fff;padding:11px 9px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer}.btn.primary{background:var(--gold);color:#171b24;border-color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.moves{max-height:170px;overflow:auto;font:12px ui-monospace,monospace;color:#dce4f2;line-height:1.9}.moves span{display:inline-block;min-width:50%;}.footer{text-align:center;color:#74839d;font-size:11px;margin-top:18px}.notice{margin-top:12px;color:#f1d59b;font-size:11px;line-height:1.5}
-@media(max-width:680px){main{padding:18px 12px}.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.board-wrap{padding:7px}.sq{font-size:clamp(27px,10vw,50px)}}
+:root{color-scheme:dark;--bg:#0b1018;--panel:#121a25;--panel2:#172231;--line:#273648;--text:#eef3f8;--muted:#8d9bad;--gold:#d8b36a;--gold2:#f0d49a;--green:#71c79a;--red:#f08d83;--sq1:#e7e0d0;--sq2:#789080}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font-family:Manrope,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -15%,#263b4b 0,transparent 48%),linear-gradient(160deg,#0d141e,#090e15 72%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit}main{width:min(1120px,100%);margin:auto;padding:25px 22px 32px}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.mark{width:44px;height:44px;border:1px solid #536477;border-radius:14px;display:grid;place-items:center;color:var(--gold2);font-size:25px;background:linear-gradient(145deg,#243345,#121b27);box-shadow:0 8px 24px #0005}.brand h1{font-size:17px;letter-spacing:2.4px;margin:0;font-weight:800}.brand p{margin:4px 0 0;color:var(--muted);font-size:10px;letter-spacing:2px}.live{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:11px;letter-spacing:.6px}.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #71c79a88}
+.hero{text-align:center;margin:0 0 22px}.hero .kicker{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:3.5px}.hero h2{font-size:clamp(23px,4vw,34px);margin:8px 0 5px;letter-spacing:-1px}.hero p{margin:0;color:var(--muted);font-size:13px}
+.arena{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:start}.board-panel{padding:14px;background:linear-gradient(145deg,#172332,#101923);border:1px solid #2b3b4c;border-radius:22px;box-shadow:0 24px 70px #0006}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}.player{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;background:#0e1721;border:1px solid #263647;border-radius:13px}.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:21px;background:#e8e1d2;color:#25313b}.avatar.dark{background:#45566a;color:#f2f4f6}.player-info{min-width:0}.player-info strong{display:block;font-size:12px}.player-info small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.turn{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#425365;flex:none}.player.active{border-color:#b99b61;background:#1b2632}.player.active .turn{background:var(--gold);box-shadow:0 0 12px #d8b36a99}
+.board-shell{padding:8px;background:#0a1119;border-radius:13px;border:1px solid #314252}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);overflow:hidden;border-radius:7px;touch-action:manipulation}.sq{position:relative;display:grid;place-items:center;min-width:0;min-height:0}.sq.light{background:var(--sq1)}.sq.dark{background:var(--sq2)}.sq.last{background-image:linear-gradient(#e7bd5c55,#e7bd5c55)}.piece{font-family:"Arial Unicode MS",serif;font-size:clamp(28px,6.3vw,64px);line-height:1;user-select:none;filter:drop-shadow(0 2px 1px #0004)}.piece.white{color:#fffdf4;text-shadow:0 1px 2px #24303a,1px 1px 1px #24303a,-1px -1px 1px #24303a}.piece.black{color:#202a33;text-shadow:0 1px 1px #fff8}.coord{position:absolute;font:700 9px "DM Mono",monospace;opacity:.75;left:4px;top:3px;color:#26313b}.sq.dark .coord{color:#f0f1e7}.coord.file{left:auto;right:4px;top:auto;bottom:3px}
+.board-caption{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;padding:10px 2px 0}.side{display:grid;gap:13px}.card{background:linear-gradient(145deg,#172230,#111923);border:1px solid var(--line);border-radius:17px;padding:16px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.card-head h3{margin:0;font-size:10px;letter-spacing:2px;color:var(--gold2);font-weight:800}.pill{font-size:9px;letter-spacing:.8px;color:var(--muted);border:1px solid #35475a;border-radius:30px;padding:5px 8px}.status-title{font-size:19px;font-weight:800;letter-spacing:-.5px;margin:0 0 5px}.status-detail{font-size:12px;line-height:1.55;color:var(--muted);min-height:18px;overflow-wrap:anywhere}.meter{height:3px;background:#293747;border-radius:9px;overflow:hidden;margin-top:15px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9e7b43,#efd49a);transition:width .35s}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:1px solid #3a4b5d;background:#202d3b;color:#e9eff6;padding:11px 10px;border-radius:11px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}.btn:active{transform:scale(.98)}.btn.primary{background:linear-gradient(135deg,#e6c987,#c39b54);color:#17202a;border-color:#e0bf7c}.btn.subtle{background:#111b26}.btn:disabled{opacity:.4;cursor:not-allowed}.settings{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px}.settings label{color:var(--muted);font-size:11px}.settings select{background:#0d1721;color:var(--text);border:1px solid #35475a;border-radius:9px;padding:8px 10px;font:inherit;font-size:11px;max-width:140px}.moves{max-height:210px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;font:11px "DM Mono",monospace}.move-row{display:flex;gap:8px;padding:6px 7px;border-radius:7px;background:#0e1721;color:#c9d3de}.move-row b{color:#77899d;font-weight:400;min-width:19px}.empty{color:var(--muted);font-size:11px;grid-column:1/-1}.notice{color:var(--muted);font-size:10px;line-height:1.55;margin-top:11px}.error{color:var(--red)}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#647588;font-size:10px;letter-spacing:.5px}
+@media(max-width:760px){main{padding:17px 13px 25px}.header{margin-bottom:20px}.hero{margin-bottom:17px}.arena{grid-template-columns:1fr;gap:13px}.board-panel{padding:10px;border-radius:17px}.side{grid-template-columns:1fr 1fr;gap:10px}.side .card:first-child,.side .card:last-child{grid-column:1/-1}.piece{font-size:clamp(30px,10vw,55px)}.card{padding:14px}.moves{max-height:155px}}
+@media(max-width:370px){.side{grid-template-columns:1fr}.side .card:first-child,.side .card:last-child{grid-column:auto}.brand h1{font-size:15px}.live{font-size:9px}.players{gap:6px}.player{padding:8px}.player-info strong{font-size:10px}}
 </style></head>
 <body><main>
-<header class="top"><div class="eyebrow">AUTONOMOUS CHESS ARENA</div><h1>SHAXMAT AI</h1><p>Gemini vs Groq · AI vs AI · Oq — Groq, qora — Gemini</p></header>
-<div class="layout"><section class="board-wrap"><div id="board" class="board" aria-label="Shaxmat taxtasi"></div></section>
+<header class="header"><div class="brand"><div class="mark">♞</div><div><h1>SHAXMAT AI</h1><p>DUEL ENGINE · EST. 2026</p></div></div><div class="live"><i></i><span id="connection">SERVER TEKSHIRILMOQDA</span></div></header>
+<section class="hero"><div class="kicker">AUTONOMOUS CHESS ARENA</div><h2>Ikki sun’iy intellekt. Bitta taxta.</h2><p>Groq va Gemini o‘zaro shaxmat o‘ynaydi.</p></section>
+<div class="arena">
+<section class="board-panel">
+ <div class="players">
+  <div class="player" id="whitePlayer"><div class="avatar">♙</div><div class="player-info"><strong>GROQ</strong><small>OQ DONALAR · AI</small></div><i class="turn"></i></div>
+  <div class="player" id="blackPlayer"><div class="avatar dark">♟</div><div class="player-info"><strong>GEMINI</strong><small>QORA DONALAR · AI</small></div><i class="turn"></i></div>
+ </div>
+ <div class="board-shell"><div id="board" class="board" role="img" aria-label="Shaxmat taxtasi"></div></div>
+ <div class="board-caption"><span id="turnLabel">OQ YURISHI</span><span id="moveCount">0 YURISH</span></div>
+</section>
 <aside class="side">
-<section class="card"><h2>JANG HOLATI</h2><div class="status"><strong id="state">Dvigatel yuklanmoqda…</strong><span class="muted" id="detail">Stockfish ishga tushirilmoqda</span></div></section>
-<section class="card"><h2>O‘YINCHILAR</h2><div class="players"><div class="player"><span><i class="dot white"></i>OQ — Groq</span><b>AI</b></div><div class="player"><span><i class="dot black"></i>QORA — Gemini</span><b>AI</b></div></div></section>
-<section class="card"><h2>BOSHQARUV</h2><div class="controls"><button id="toggle" class="btn primary" disabled>⏸ Pauza</button><button id="reset" class="btn" disabled>↻ Qayta boshlash</button><button id="speed" class="btn">Tezlik: odatiy</button><button id="flip" class="btn">Taxtani aylantirish</button></div><div class="notice">Groq oq donalarda, Gemini qora donalarda o‘ynaydi. Har bir yurish qonuniyligi tekshiriladi. API kalitlarini Render Environment’da saqlang.</div></section>
-<section class="card"><h2>YURISHLAR</h2><div id="moves" class="moves">Hali yurish yo‘q</div></section>
-</aside></div><div class="footer">SHAXMAT AI · GEMINI vs GROQ</div></main>
+ <section class="card"><div class="card-head"><h3>PARTIYA HOLATI</h3><span class="pill" id="gameTag">KUTILMOQDA</span></div><p class="status-title" id="state">Ulanish tekshirilmoqda</p><div class="status-detail" id="detail">Server va AI kalitlari holati aniqlanmoqda.</div><div class="meter"><span id="progress"></span></div></section>
+ <section class="card"><div class="card-head"><h3>BOSHQARUV</h3><span class="pill">LIVE MATCH</span></div><div class="actions"><button id="toggle" class="btn primary" disabled>▶ Boshlash</button><button id="reset" class="btn subtle" disabled>↻ Yangi o‘yin</button><button id="retry" class="btn subtle" disabled>⟳ Qayta urinish</button><button id="flip" class="btn subtle">⇅ Taxtani aylantirish</button></div><div class="settings"><label for="speed">Yurish tezligi</label><select id="speed"><option value="500">Tez</option><option value="1200" selected>Odatiy</option><option value="2400">Sekin</option></select></div><p class="notice">Har bir yurish shaxmat qoidalari bo‘yicha serverda tekshiriladi. API limitlari provayderlarga bog‘liq.</p></section>
+ <section class="card"><div class="card-head"><h3>YURISHLAR TARIXI</h3><span class="pill" id="historyCount">0</span></div><div id="moves" class="moves"><span class="empty">Partiya hali boshlanmadi.</span></div></section>
+</aside></div>
+<footer class="footer"><span>SHAXMAT AI · GEMINI VS GROQ</span><span>FAIR PLAY · LEGAL MOVES ONLY</span></footer>
+</main>
 <script type="module">
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
-const boardEl=document.getElementById("board"),stateEl=document.getElementById("state"),detailEl=document.getElementById("detail"),movesEl=document.getElementById("moves");
-const game=new Chess();
-let running=false,thinking=false,flipped=false,delay=1100,lastMove=null,speedIndex=1,turnTimer=null,requestId=0;
-const speeds=[["tez",350],["odatiy",1100],["sekin",2200]];
+const $=id=>document.getElementById(id);
+const game=new Chess(),board=$("board");
 const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+let running=false,thinking=false,flipped=false,lastMove=null,delay=1200,timer=null,requestId=0,ready=false,failed=false;
+const uci=m=>m.from+m.to+(m.promotion||"");
+function setStatus(title,detail,tag="TAYYOR",error=false){$("state").textContent=title;$("detail").textContent=detail;$("detail").classList.toggle("error",error);$("gameTag").textContent=tag;}
+function controls(){$("toggle").textContent=running?"Ⅱ Pauza":"▶ Davom etish";$("toggle").disabled=!ready||game.isGameOver();$("reset").disabled=!ready;$("retry").disabled=!ready||!failed;}
 function render(){
- boardEl.innerHTML="";
+ board.innerHTML="";
  const files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"];
  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
- for(let ri=0;ri<8;ri++)for(let fi=0;fi<8;fi++){
-  const sq=files[fi]+ranks[ri],p=game.get(sq),el=document.createElement("div");
-  el.className="sq "+((ri+fi)%2===0?"light":"dark")+(lastMove&&(lastMove.from===sq||lastMove.to===sq)?" last":"");
-  if((flipped?fi===7:fi===0)){const c=document.createElement("span");c.className="coord";c.textContent=ranks[ri];el.append(c)}
-  if(ri===7){const c=document.createElement("span");c.className="coord";c.style.left="auto";c.style.right="4px";c.style.top="auto";c.style.bottom="3px";c.textContent=files[fi];el.append(c)}
-  if(p){const s=document.createElement("span");s.className="piece";s.textContent=glyph[p.color+p.type];el.append(s)}
-  boardEl.append(el);
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+  const square=files[f]+ranks[r],piece=game.get(square),el=document.createElement("div");
+  el.className="sq "+((r+f)%2===0?"light":"dark")+(lastMove&&(lastMove.from===square||lastMove.to===square)?" last":"");
+  if(f===0){const c=document.createElement("span");c.className="coord";c.textContent=ranks[r];el.append(c)}
+  if(r===7){const c=document.createElement("span");c.className="coord file";c.textContent=files[f];el.append(c)}
+  if(piece){const p=document.createElement("span");p.className="piece "+(piece.color==="w"?"white":"black");p.textContent=glyph[piece.color+piece.type];el.append(p)}
+  board.append(el);
  }
-}
-function update(){
- render();
  const hist=game.history();
- movesEl.innerHTML=hist.length?Array.from({length:Math.ceil(hist.length/2)},(_,i)=>"<span>"+(i+1)+". "+(hist[i*2]||"")+"</span><span>"+(hist[i*2+1]||"")+"</span>").join(""):"Hali yurish yo‘q";
- movesEl.scrollTop=movesEl.scrollHeight;
- if(game.isGameOver()){
-  running=false;thinking=false;setControls();
-  stateEl.textContent=game.isCheckmate()?"Shaxmat! Mat.":game.isDraw()?"Durrang":"O‘yin tugadi";
-  detailEl.textContent="Partiya yakunlandi.";
- }else{
-  stateEl.textContent=thinking?"AI yurish tanlamoqda…":running?(game.turn()==="w"?"Gemini yuradi":"Groq yuradi"):"Pauza";
-  detailEl.textContent="Yurishlar soni: "+hist.length+(game.isCheck()?" · Shax!":"");
- }
+ $("moves").innerHTML=hist.length?Array.from({length:Math.ceil(hist.length/2)},(_,i)=>{const row=document.createElement("div");row.className="move-row";const n=document.createElement("b");n.textContent=(i+1)+".";const w=document.createElement("span");w.textContent=hist[i*2]||"";const b=document.createElement("span");b.textContent=hist[i*2+1]||"";row.append(n,w,b);return row.outerHTML}).join(""):'<span class="empty">Partiya hali boshlanmadi.</span>';
+ $("moves").scrollTop=$("moves").scrollHeight;
+ $("moveCount").textContent=hist.length+" YURISH";$("historyCount").textContent=hist.length;
+ $("turnLabel").textContent=game.isGameOver()?"PARTIYA YAKUNLANDI":(game.turn()==="w"?"OQ YURISHI":"QORA YURISHI");
+ $("whitePlayer").classList.toggle("active",!game.isGameOver()&&game.turn()==="w"&&running);
+ $("blackPlayer").classList.toggle("active",!game.isGameOver()&&game.turn()==="b"&&running);
+ $("progress").style.width=Math.min(100,hist.length/80*100)+"%";
 }
-function setControls(){document.getElementById("toggle").textContent=running?"⏸ Pauza":"▶ Davom etish"}
-function uci(m){return m.from+m.to+(m.promotion||"")}
-async function playTurn(id){
- if(!running||thinking||game.isGameOver()||id!==requestId)return;
- thinking=true;update();
- const provider=game.turn()==="w"?"Groq":"Gemini";
- const legal=game.moves({verbose:true}).map(uci);
+function finishIfOver(){
+ if(!game.isGameOver())return false;
+ running=false;thinking=false;failed=false;
+ if(game.isCheckmate())setStatus("Shaxmat — MAT",game.turn()==="w"?"Qora tomon g‘alaba qozondi.":"Oq tomon g‘alaba qozondi.","MAT");
+ else if(game.isStalemate())setStatus("Durrang","Pat holati — yurish imkoni yo‘q.","DURRANG");
+ else if(game.isThreefoldRepetition())setStatus("Durrang","Uch marta takrorlangan pozitsiya.","DURRANG");
+ else if(game.isInsufficientMaterial())setStatus("Durrang","Mat qilish uchun yetarli figura qolmadi.","DURRANG");
+ else setStatus("Durrang","50 yurish qoidasi yoki boshqa durang holati.","DURRANG");
+ controls();return true;
+}
+async function takeTurn(id){
+ if(!running||thinking||id!==requestId||game.isGameOver())return;
+ thinking=true;failed=false;controls();render();
+ const player=game.turn()==="w"?"Groq":"Gemini";
+ setStatus(player+" o‘ylayapti…","Eng yaxshi qonuniy yurish tanlanmoqda.", "AI ISHLAYAPTI");
  try{
-  const response=await fetch("/api/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fen:game.fen(),history:game.history(),legalMoves:legal,player:provider})});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||provider+" API xatosi");
-  if(id!==requestId||!running)return;
+  const response=await fetch("/api/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fen:game.fen(),history:game.history(),player})});
+  const data=await response.json().catch(()=>({}));
+  if(id!==requestId)return;
+  if(!response.ok)throw new Error(data.error||player+" API xatosi ("+response.status+")");
   const move=game.move({from:data.move.slice(0,2),to:data.move.slice(2,4),promotion:data.move[4]||"q"});
-  if(!move)throw new Error(provider+" yurishi qabul qilinmadi.");
-  lastMove={from:move.from,to:move.to};thinking=false;update();
-  if(running&&!game.isGameOver())turnTimer=setTimeout(()=>playTurn(id),delay);
+  if(!move)throw new Error("Server yuborgan yurish shaxmat taxtasida qabul qilinmadi.");
+  lastMove={from:move.from,to:move.to};thinking=false;failed=false;render();
+  if(finishIfOver())return;
+  setStatus(move.san+" — "+player, (data.model?data.model+" · ":"")+"Keyingi yurish: "+(game.turn()==="w"?"Groq":"Gemini"),"O‘YIN DAVOM ETMOQDA");
+  controls();
+  if(running)timer=setTimeout(()=>takeTurn(id),delay);
  }catch(error){
   if(id!==requestId)return;
-  thinking=false;running=false;setControls();update();
-  stateEl.textContent="Ulanishda xatolik";detailEl.textContent=error.message;
+  thinking=false;running=false;failed=true;setStatus("Yurish amalga oshmadi",error.message,"XATOLIK",true);controls();render();
  }
 }
-async function checkKeys(){
+function start(){if(!ready||game.isGameOver())return;running=true;failed=false;requestId++;controls();takeTurn(requestId);}
+$("toggle").onclick=()=>{if(running){running=false;requestId++;clearTimeout(timer);thinking=false;setStatus("Pauza","Partiya vaqtincha to‘xtatildi.","PAUZA");controls();render()}else start()};
+$("reset").onclick=()=>{requestId++;clearTimeout(timer);game.reset();lastMove=null;running=false;thinking=false;failed=false;render();setStatus("Yangi partiya tayyor","Boshlash tugmasini bosing.","TAYYOR");controls();start()};
+$("retry").onclick=()=>{if(failed){failed=false;start()}};
+$("flip").onclick=()=>{flipped=!flipped;render()};
+$("speed").onchange=e=>{delay=Number(e.target.value)};
+async function init(){
  try{
-  const r=await fetch("/api/status"),s=await r.json();
-  if(!s.geminiConfigured||!s.groqConfigured){
-   stateEl.textContent="API kalitlari kutilmoqda";
-   detailEl.textContent=[!s.geminiConfigured?"GEMINI_API_KEY":null,!s.groqConfigured?"GROQ_API_KEY":null].filter(Boolean).join(" va ")+" Render Environment’da qo‘shilishi kerak.";
-  }else{
-   stateEl.textContent="Tayyor";
-   detailEl.textContent="Groq — oq, Gemini — qora. O‘yinni boshlash uchun ▶ tugmasini bosing.";
-  }
-  document.getElementById("toggle").disabled=false;
-  document.getElementById("reset").disabled=false;
- }catch{stateEl.textContent="Server bilan aloqa yo‘q";detailEl.textContent="Sahifani yangilang."}
+  const response=await fetch("/api/status",{cache:"no-store"});if(!response.ok)throw new Error("Server statusi olinmadi.");
+  const s=await response.json();ready=s.geminiConfigured&&s.groqConfigured;
+  $("connection").textContent=ready?"AI SERVER ONLINE":"API KALITLARI KERAK";
+  $("connection").previousElementSibling.style.background=ready?"var(--green)":"var(--red)";
+  if(ready)setStatus("Partiya boshlashga tayyor","Oq — Groq · Qora — Gemini","ONLINE");
+  else setStatus("API kalitlari sozlanmagan",(!s.groqConfigured?"GROQ_API_KEY ":"")+(!s.geminiConfigured?"GEMINI_API_KEY":"")+" Render Environment bo‘limiga qo‘shilishi kerak.","SOZLASH KERAK",true);
+  controls();
+ }catch(error){$("connection").textContent="SERVER OFFLINE";setStatus("Server bilan aloqa yo‘q",error.message,"OFFLINE",true);ready=false;controls()}
 }
-document.getElementById("toggle").onclick=()=>{
- if(running){running=false;requestId++;clearTimeout(turnTimer);thinking=false;setControls();update();}
- else{running=true;requestId++;setControls();playTurn(requestId);}
-};
-document.getElementById("reset").onclick=()=>{
- requestId++;clearTimeout(turnTimer);game.reset();lastMove=null;thinking=false;running=true;setControls();update();playTurn(requestId);
-};
-document.getElementById("speed").onclick=()=>{speedIndex=(speedIndex+1)%speeds.length;delay=speeds[speedIndex][1];document.getElementById("speed").textContent="Tezlik: "+speeds[speedIndex][0]};
-document.getElementById("flip").onclick=()=>{flipped=!flipped;render()};
-update();checkKeys();
+render();init();
 </script></body></html>
