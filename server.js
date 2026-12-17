@@ -65,7 +65,8 @@ async function askGroq(prompt) {
         { role: "user", content: prompt }
       ],
       temperature: 0.1,
-      max_completion_tokens: 100
+      reasoning_effort: "low",
+      max_completion_tokens: 512
     })
   });
   const data = await response.json().catch(() => ({}));
@@ -73,7 +74,16 @@ async function askGroq(prompt) {
     console.error("Groq API error:", response.status, data);
     throw new Error(data.error?.message || `Groq API xatosi (${response.status})`);
   }
-  return data.choices?.[0]?.message?.content || "";
+  const choice = data.choices?.[0];
+  const content = choice?.message?.content || "";
+  if (!content.trim()) {
+    console.error("Groq returned empty content:", {
+      finish_reason: choice?.finish_reason,
+      usage: data.usage
+    });
+    throw new Error("Groq bo‘sh javob qaytardi. Token limiti yoki model javobini tekshirish kerak.");
+  }
+  return content;
 }
 
 app.post("/api/move", async (req, res) => {
