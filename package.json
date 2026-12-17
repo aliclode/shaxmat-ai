@@ -1,12 +1,16 @@
 {
   "name": "shaxmat-ai",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Stockfish AI vs AI chess",
+  "description": "Gemini vs Groq autonomous chess arena",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
+    "chess.js": "^1.4.0",
     "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
